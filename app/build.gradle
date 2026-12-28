@@ -1,0 +1,95 @@
+plugins {
+    id 'com.android.application'
+}
+
+def ksPropsFile = rootProject.file("keystore.properties")
+def ksProps = new Properties()
+def ksReady = false
+def ksStoreFile = null
+def ksStorePassword = null
+def ksKeyAlias = null
+def ksKeyPassword = null
+
+if (ksPropsFile.exists()) {
+    ksPropsFile.withReader('UTF-8') { ksProps.load(it) }
+    def sf = ksProps.getProperty("storeFile")
+    if (sf != null && !sf.trim().isEmpty()) {
+        ksStoreFile = rootProject.file(sf.trim())
+        ksStorePassword = ksProps.getProperty("storePassword") ?: ksProps.getProperty("ksPass")
+        ksKeyAlias = ksProps.getProperty("keyAlias") ?: ksProps.getProperty("ksAlias")
+        ksKeyPassword = ksProps.getProperty("keyPassword") ?: ksProps.getProperty("ksKeyPass")
+        ksReady = ksStoreFile.exists()
+    }
+}
+
+android {
+    namespace 'com.vezir.locationalarm'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "com.vezir.locationalarm"
+        minSdk 21
+        targetSdk 36
+        versionCode 1
+        versionName "1.0.0"
+    }
+
+    base {
+        archivesName = "VezirLocationAlarm-v${defaultConfig.versionName}-vc${defaultConfig.versionCode}"
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    bundle {
+        language {
+            enableSplit = true
+        }
+    }
+
+    lint {
+        abortOnError true
+        checkReleaseBuilds false
+        error 'NewApi', 'MissingTranslation'
+    }
+
+    signingConfigs {
+        release {
+            if (ksReady) {
+                storeFile ksStoreFile
+                storePassword ksStorePassword
+                keyAlias ksKeyAlias
+                keyPassword ksKeyPassword
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            if (ksReady) {
+                signingConfig signingConfigs.release
+            }
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            minifyEnabled false
+        }
+        sideBySide {
+            initWith release
+            applicationIdSuffix ".test"
+            versionNameSuffix "-test"
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    // Sifir calisma zamani kutuphanesi: Sadece Android SDK kullanilir.
+}

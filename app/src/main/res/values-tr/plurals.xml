@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="targets_count">
+        <item quantity="one">%d hedef</item>
+        <item quantity="other">%d hedef</item>
+    </plurals>
+</resources>
